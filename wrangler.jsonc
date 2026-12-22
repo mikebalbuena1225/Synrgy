@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "synrgy",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist-app",
+    "not_found_handling": "single-page-application"
+  }
+}
