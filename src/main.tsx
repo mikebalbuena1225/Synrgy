@@ -26,7 +26,7 @@ function App(){
    if(!alive)return;
    if(staff.error){setError('Unable to verify your account permissions.');setLoading(false);return;}
    if(staff.data){setIdentity({user,role:staff.data.role as Role});setLoading(false);return;}
-   const member=await supabase.from('customer_users').select('customer_id').eq('user_id',user.id).limit(1);
+   const member=await supabase.from('organization_members').select('organization_id').eq('user_id',user.id).limit(1);
    if(!alive)return;
    if(member.error){setError('Unable to verify your customer membership.');setLoading(false);return;}
    setIdentity(member.data?.length?{user,role:'customer'}:null);
