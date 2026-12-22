@@ -6,12 +6,13 @@ import {supabase, configured} from './lib/supabase';
 import './styles.css';
 import CRM from './CRM';
 import ServiceRequests from './ServiceRequests';
+import Appointments from './Appointments';
 import {Customers, Properties} from './Records';
 
 type Role = 'owner'|'admin'|'technician'|'customer';
 type Identity = {user:User;role:Role};
-const adminLinks=[['/admin','Overview'],['/admin/crm','CRM'],['/admin/customers','Customers'],['/admin/properties','Properties'],['/admin/requests','Service Requests']];
-const customerLinks=[['/portal','Overview'],['/portal/properties','My Properties'],['/portal/requests','My Requests'],['/portal/documents','Documents']];
+const adminLinks=[['/admin','Overview'],['/admin/crm','CRM'],['/admin/customers','Customers'],['/admin/properties','Properties'],['/admin/requests','Service Requests'],['/admin/appointments','Appointments']];
+const customerLinks=[['/portal','Overview'],['/portal/properties','My Properties'],['/portal/requests','My Requests'],['/portal/appointments','My Appointments'],['/portal/documents','Documents']];
 
 function App(){
  const [identity,setIdentity]=React.useState<Identity|null>(null);
@@ -59,7 +60,7 @@ function Login(){
 }
 function Workspace({identity,kind}:{identity:Identity;kind:'admin'|'customer'}){
  const links=kind==='admin'?adminLinks:customerLinks;const navigate=useNavigate();
- return <div className="app-shell"><aside><div className="logo">S<span>YNRGY</span></div><p className="sidebar-sub">{kind==='admin'?'BUSINESS ADMINISTRATION':'MY ENERGY PORTAL'}</p><nav aria-label="Primary">{links.map(([href,label])=><NavLink key={href} to={href} end={href==='/admin'||href==='/portal'}>{label}</NavLink>)}</nav><div className="sidebar-bottom"><span>{identity.user.email}</span><button onClick={async()=>{await supabase!.auth.signOut();navigate('/login')}}>Sign out</button></div></aside><main className="workspace"><header><span>{kind==='admin'?'Admin workspace':'Customer workspace'}</span><span className="role">{identity.role}</span></header><Routes>{links.map(([href,label])=><Route key={href} path={href.replace(kind==='admin'?'/admin':'/portal','').replace(/^\//,'')||'/'} element={kind==='admin'&&href==='/admin/crm'?<CRM/>:kind==='admin'&&href==='/admin/customers'?<Customers/>:href==='/admin/properties'?<Properties/>:href==='/portal/properties'?<Properties customer/>:href==='/admin/requests'?<ServiceRequests/>:href==='/portal/requests'?<ServiceRequests customer/>:<Module title={label} kind={kind}/>}/>)}<Route path="*" element={<Navigate to={kind==='admin'?'/admin':'/portal'} replace/>}/></Routes></main></div>;
+ return <div className="app-shell"><aside><div className="logo">S<span>YNRGY</span></div><p className="sidebar-sub">{kind==='admin'?'BUSINESS ADMINISTRATION':'MY ENERGY PORTAL'}</p><nav aria-label="Primary">{links.map(([href,label])=><NavLink key={href} to={href} end={href==='/admin'||href==='/portal'}>{label}</NavLink>)}</nav><div className="sidebar-bottom"><span>{identity.user.email}</span><button onClick={async()=>{await supabase!.auth.signOut();navigate('/login')}}>Sign out</button></div></aside><main className="workspace"><header><span>{kind==='admin'?'Admin workspace':'Customer workspace'}</span><span className="role">{identity.role}</span></header><Routes>{links.map(([href,label])=><Route key={href} path={href.replace(kind==='admin'?'/admin':'/portal','').replace(/^\//,'')||'/'} element={kind==='admin'&&href==='/admin/crm'?<CRM/>:kind==='admin'&&href==='/admin/customers'?<Customers/>:href==='/admin/properties'?<Properties/>:href==='/portal/properties'?<Properties customer/>:href==='/admin/requests'?<ServiceRequests/>:href==='/portal/requests'?<ServiceRequests customer/>:href==='/admin/appointments'?<Appointments/>:href==='/portal/appointments'?<Appointments customer/>:<Module title={label} kind={kind}/>}/>)}<Route path="*" element={<Navigate to={kind==='admin'?'/admin':'/portal'} replace/>}/></Routes></main></div>;
 }
 function Module({title,kind}:{title:string;kind:'admin'|'customer'}){
  return <section className="module"><p className="eyebrow">{kind==='admin'?'SYNRGY OPERATIONS':'MY SYNRGY'}</p><h1>{title}</h1><p className="muted">This module is under development. No example records are being presented as real customer data.</p><div className="empty"><strong>{title} workspace</strong><p>Account access is protected. Data management and workflow features will be enabled after database migrations and authorization tests.</p></div></section>;
