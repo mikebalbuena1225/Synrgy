@@ -223,3 +223,44 @@ document.addEventListener('DOMContentLoaded',()=>{
   finally{button.disabled=false}
  });
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-weather-model]');if(!root)return;
+ const rows=()=>Array.from(root.querySelectorAll('[data-weather-rows] tr')).map(row=>Array.from(row.querySelectorAll('input')));
+ const status=root.querySelector('[data-weather-fetch-status]');
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ root.querySelector('[data-export-weather]').addEventListener('click',()=>{
+  const header='month,kwh,hdd,cdd';
+  const lines=rows().map((fields,i)=>[months[i],...fields.map(field=>field.value)].join(','));
+  const blob=new Blob([[header,...lines].join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='synrgy-energy-weather-2025.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent='CSV exported locally. No energy data was uploaded.';
+ });
+ root.querySelector('[data-import-weather]').addEventListener('change',async event=>{
+  const input=event.currentTarget,file=input.files?.[0];if(!file)return;
+  try{
+   if(file.size>20000)throw Error('CSV exceeds the 20 KB limit.');
+   const content=(await file.text()).replace(/^\uFEFF/,'').trim();
+   const lines=content.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+   if(lines.length!==13)throw Error('Expected a header and exactly 12 monthly rows.');
+   const header=lines[0].toLowerCase().replace(/\s/g,'');
+   if(header!=='month,kwh,hdd,cdd')throw Error('Required header: month,kwh,hdd,cdd.');
+   const parsed=lines.slice(1).map((line,i)=>{
+    const fields=line.split(',').map(s=>s.trim());
+    if(fields.length!==4||fields[0].toLowerCase()!==months[i].toLowerCase())throw Error('Months must be Jan through Dec in order.');
+    return fields.slice(1).map(value=>{
+     if(value==='')return '';
+     if(!/^\d+(?:\.\d+)?$/.test(value)||Number(value)>1000000)throw Error('Values must be nonnegative numbers no greater than 1,000,000.');
+     return value;
+    });
+   });
+   const table=rows();parsed.forEach((values,i)=>values.forEach((value,j)=>table[i][j].value=value));
+   table[0][0].dispatchEvent(new Event('input',{bubbles:true}));
+   status.textContent='CSV loaded locally. Review the inputs and baseline before drawing conclusions.';
+  }catch(error){status.textContent='CSV not imported: '+(error instanceof Error?error.message:'Invalid file')}
+  finally{input.value=''}
+ });
+});
