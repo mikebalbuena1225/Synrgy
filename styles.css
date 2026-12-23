@@ -73,3 +73,17 @@
 .impact-controls [data-fuel-fields]{display:flex;flex-direction:column;gap:12px}
 .impact-controls [data-fuel-fields][hidden]{display:none}
 @media(max-width:850px){.impact-upgrade-grid{grid-template-columns:1fr}}
+
+/* Actual-bill seasonal profile */
+.impact-monthly{border:1px solid #cbdacc;background:#fff;padding:clamp(20px,3vw,38px);margin-top:26px}
+.impact-month-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:14px 0 28px}
+.impact-month-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}
+.impact-month-grid input{min-width:0;width:100%;padding:10px;border:1px solid #b5c9b9}
+.impact-monthly-summary{display:flex;flex-wrap:wrap;gap:35px;padding:18px 0;border-top:1px solid #d6e2d8}
+.impact-monthly-summary>div{display:flex;flex-direction:column;gap:8px}
+.impact-monthly-summary strong{font-size:clamp(19px,2.7vw,30px);letter-spacing:-.04em}
+.impact-month-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:10px;height:180px;border-bottom:2px solid #b4cbb8;margin:20px 0 30px}
+.impact-month-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.impact-month-bar{width:100%;background:#4e805d;min-height:0}
+.impact-month-col small{font-size:11px;margin-top:5px}
+@media(max-width:760px){.impact-month-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.impact-month-bars{gap:4px;height:145px}.impact-month-col small{font-size:9px}}
