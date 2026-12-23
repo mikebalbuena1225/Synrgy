@@ -102,3 +102,25 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  inputs.forEach(x=>x.addEventListener('input',update));update();
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-region-model]');if(!root)return;
+ const rates={NJ:22.48,NY:26.39,PA:19.29,CT:29.31};
+ const state=root.querySelector('#region-state'),usage=root.querySelector('#region-kwh');
+ const dollars=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+ function update(){
+  const rate=rates[state.value],kwh=Math.max(0,Math.min(100000,Number(usage.value)||0));
+  root.querySelector('[data-region-rate]').textContent=rate.toFixed(2)+'¢';
+  root.querySelector('[data-region-annual]').textContent=dollars(kwh*12*rate/100);
+  root.querySelector('[data-region-delta]').textContent='At '+kwh.toLocaleString('en-US')+' kWh per month for 12 months, using a statewide annual average—not your utility tariff.';
+ }
+ [state,usage].forEach(el=>el.addEventListener('input',update));
+ root.querySelector('[data-use-region-rate]').addEventListener('click',()=>{
+  const bill=document.querySelector('[data-bill-model]'),field=bill?.querySelector('#electric-rate');
+  if(!field)return;
+  field.value=rates[state.value].toFixed(2);field.dispatchEvent(new Event('input',{bubbles:true}));
+  document.querySelector('#bill-explorer')?.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ update();
+});
