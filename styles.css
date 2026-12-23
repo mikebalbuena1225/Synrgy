@@ -61,3 +61,15 @@
 @media(max-width:760px){.impact-calculator{grid-template-columns:1fr}.impact-figure-lead .impact-rise{margin-left:0}.impact-bars{height:200px;gap:4px}.impact-bar-value{font-size:8px}.impact-bar-year{font-size:9px}.impact-share{grid-template-columns:70px 1fr}.impact-share strong{font-size:29px}}
 
 .syn-cost-teaser{background:#e8f0e7}.syn-cost-graphic{background:#123b2b;color:#fff;padding:38px;justify-content:center;gap:18px}.syn-cost-graphic .impact-small,.syn-cost-graphic small{color:#b6d2bf}.syn-cost-graphic .impact-arrow{color:#b2d4ba}@media(min-width:761px) and (max-width:1120px){.nav{gap:10px}.nav a{font-size:11px}.head-row{gap:12px}.brand-main{font-size:20px}}
+
+/* Personal bill and upgrade comparison tools */
+.impact-upgrade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:30px 0}
+.impact-upgrade{border:1px solid #cbdacc;background:#fff;padding:26px;display:flex;flex-direction:column;gap:11px}
+.impact-upgrade h3{font-size:clamp(21px,2.3vw,28px);letter-spacing:-.035em;margin:0}
+.impact-upgrade p{color:#526658;line-height:1.6}
+.impact-upgrade label{font-size:13px;font-weight:750}
+.impact-upgrade input{width:100%;min-width:0;padding:11px;border:1px solid #9db9a4;border-radius:3px}
+.impact-upgrade .impact-payback{margin-top:auto;padding:15px;background:#e7efe8;color:#1e5035;font-weight:750;min-height:70px}
+.impact-controls [data-fuel-fields]{display:flex;flex-direction:column;gap:12px}
+.impact-controls [data-fuel-fields][hidden]{display:none}
+@media(max-width:850px){.impact-upgrade-grid{grid-template-columns:1fr}}
