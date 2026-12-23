@@ -87,3 +87,23 @@
 .impact-month-bar{width:100%;background:#4e805d;min-height:0}
 .impact-month-col small{font-size:11px;margin-top:5px}
 @media(max-width:760px){.impact-month-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.impact-month-bars{gap:4px;height:145px}.impact-month-col small{font-size:9px}}
+
+/* Weather-normalized energy baseline */
+.impact-weather{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1px solid #cbdacc;background:#fff;margin-top:30px}
+.impact-weather-controls{padding:clamp(18px,3vw,32px);min-width:0}
+.impact-weather-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:15px}
+.impact-weather-heading strong{margin-right:auto}
+.impact-weather-heading .button{font-size:12px;padding:10px 12px}
+.impact-weather-table-wrap{overflow-x:auto}
+.impact-weather-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.impact-weather-table th,.impact-weather-table td{padding:6px;border-bottom:1px solid #e0e9e1}
+.impact-weather-table input{width:100%;min-width:75px;padding:8px;border:1px solid #b6c9b8;border-radius:2px}
+.impact-weather-results{background:#183e2e;color:#f4f7f3;padding:clamp(22px,3vw,36px);min-width:0}
+.impact-weather-results .impact-small{color:#b9d4bf}
+.impact-weather-results h3{font-size:clamp(23px,2.6vw,32px);line-height:1.2}
+.impact-weather-results p{color:#d1dfd3}
+.impact-weather-metrics{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:24px 0;border-top:1px solid #64866b;border-bottom:1px solid #64866b}
+.impact-weather-metrics>div{display:flex;flex-direction:column;gap:9px}
+.impact-weather-metrics strong{font-size:clamp(19px,2.4vw,29px)}
+.impact-weather-results h4{margin-top:24px}
+@media(max-width:850px){.impact-weather{grid-template-columns:1fr}}
