@@ -107,3 +107,10 @@
 .impact-weather-metrics strong{font-size:clamp(19px,2.4vw,29px)}
 .impact-weather-results h4{margin-top:24px}
 @media(max-width:850px){.impact-weather{grid-template-columns:1fr}}
+
+.impact-weather-fetch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 18px}
+.impact-weather-fetch label{font-weight:700;font-size:13px}
+.impact-weather-fetch input{width:125px;min-width:0;padding:10px;border:1px solid #9cb5a1}
+.impact-weather-fetch .button{font-size:12px;padding:10px 12px}
+.impact-weather-fetch p{flex-basis:100%;font-size:12px;margin:0;color:#506a57}
+.impact-weather-fetch button:disabled{opacity:.55;cursor:wait}
