@@ -189,3 +189,37 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  update();
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-weather-model]');if(!root)return;
+ const zip=root.querySelector('#weather-zip'),button=root.querySelector('[data-fetch-weather]'),status=root.querySelector('[data-weather-fetch-status]');
+ button.addEventListener('click',async()=>{
+  const value=zip.value.trim();
+  if(!/^\d{5}$/.test(value)){status.textContent='Enter a valid five-digit U.S. ZIP code.';return}
+  button.disabled=true;status.textContent='Looking up 2025 historical weather…';
+  try{
+   const geoResponse=await fetch('https://api.zippopotam.us/us/'+encodeURIComponent(value),{signal:AbortSignal.timeout(12000)});
+   if(!geoResponse.ok)throw Error('ZIP code lookup failed.');
+   const geo=await geoResponse.json(),place=geo.places?.[0],lat=Number(place?.latitude),lon=Number(place?.longitude);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('Coordinates unavailable for this ZIP.');
+   const params=new URLSearchParams({latitude:String(lat),longitude:String(lon),start_date:'2025-01-01',end_date:'2025-12-31',daily:'temperature_2m_mean',temperature_unit:'fahrenheit',timezone:'America/New_York'});
+   const response=await fetch('https://archive-api.open-meteo.com/v1/archive?'+params.toString(),{signal:AbortSignal.timeout(25000)});
+   if(!response.ok)throw Error('Historical weather service unavailable.');
+   const weather=await response.json(),dates=weather.daily?.time,temps=weather.daily?.temperature_2m_mean;
+   if(!Array.isArray(dates)||!Array.isArray(temps)||dates.length!==365||temps.length!==365)throw Error('Incomplete 2025 daily weather series.');
+   const sums=Array.from({length:12},()=>[0,0]),counts=Array(12).fill(0);
+   for(let i=0;i<365;i++){
+    const t=temps[i],date=dates[i],month=Number(String(date).slice(5,7))-1;
+    if(!Number.isFinite(t)||month<0||month>11)throw Error('Weather series contains missing values.');
+    sums[month][0]+=Math.max(0,65-t);sums[month][1]+=Math.max(0,t-65);counts[month]++;
+   }
+   if(counts.some(n=>n<28))throw Error('Incomplete monthly weather series.');
+   const rows=root.querySelectorAll('[data-weather-rows] tr');
+   rows.forEach((row,i)=>{const fields=row.querySelectorAll('input');fields[1].value=sums[i][0].toFixed(1);fields[2].value=sums[i][1].toFixed(1)});
+   rows[0].querySelector('input').dispatchEvent(new Event('input',{bubbles:true}));
+   status.textContent='2025 modeled weather loaded for '+(place['place name']||value)+', '+(place['state abbreviation']||'')+'. Enter matching 2025 monthly electricity kWh to fit the baseline.';
+  }catch(error){status.textContent='Could not load weather: '+(error instanceof Error?error.message:'Unknown error')+' You can enter HDD/CDD manually.'}
+  finally{button.disabled=false}
+ });
+});
