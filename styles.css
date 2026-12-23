@@ -44,3 +44,12 @@
 @media(max-width:900px){.syn-hero-grid{grid-template-columns:1fr;gap:45px}.syn-hero-diagram{max-width:530px;transform:none;box-shadow:12px 12px 0 #0b261f}}
 @media(max-width:760px){.syn-hero-grid{padding:64px 0!important}.syn-explorer{grid-template-columns:1fr}.syn-explorer-map{padding:32px 16px}.syn-explorer-roof{border-left-width:130px;border-right-width:130px;border-bottom-width:65px}.syn-zone{min-height:108px;padding:12px}.syn-zone strong{font-size:16px}.syn-section-heading{display:block}.syn-index{display:none}}
 @media(prefers-reduced-motion:reduce){.syn-zone{transition:none}}
+
+/* Service decision layout */
+.syn-service-grid .tile{border-radius:2px;border-left:4px solid #719b7b;min-height:245px}
+.syn-service-grid .tile:first-child{background:#f0f5ee;border-left-color:#245b3c}
+.syn-service-grid .tile h3{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.025em}
+.syn-services-next{margin:48px 0 26px;padding:36px 40px;background:#e9f0e8;border-left:5px solid #3b7351}
+.syn-services-next h2{max-width:650px}
+.syn-services-next p:not(.eyebrow){max-width:680px;color:#53665a}
+@media(max-width:760px){.syn-services-next{padding:26px 22px}}
