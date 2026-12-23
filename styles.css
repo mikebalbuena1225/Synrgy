@@ -53,3 +53,5 @@
 .syn-services-next h2{max-width:650px}
 .syn-services-next p:not(.eyebrow){max-width:680px;color:#53665a}
 @media(max-width:760px){.syn-services-next{padding:26px 22px}}
+
+.syn-honeypot{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}.form button:disabled{opacity:.6;cursor:wait}.form-status,.form [role=status]{font-weight:650;min-height:1.5em}.form .disclaimer a{text-decoration:underline}
