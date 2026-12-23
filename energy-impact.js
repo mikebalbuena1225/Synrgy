@@ -124,3 +124,68 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  update();
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-weather-model]');if(!root)return;
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const tbody=root.querySelector('[data-weather-rows]'),inputs=[];
+ for(const month of months){
+  const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=month;tr.append(th);
+  const row=[];
+  for(const field of ['kWh','HDD','CDD']){
+   const td=document.createElement('td'),input=document.createElement('input');
+   input.type='number';input.min='0';input.max='1000000';input.step='any';input.placeholder='—';input.setAttribute('aria-label',month+' '+field);
+   td.append(input);tr.append(td);row.push(input);
+  }
+  tbody.append(tr);inputs.push(row);
+ }
+ const status=root.querySelector('[data-weather-status]'),eq=root.querySelector('[data-weather-equation]'),base=root.querySelector('[data-weather-base]'),fit=root.querySelector('[data-weather-fit]'),detail=root.querySelector('[data-weather-detail]'),deviations=root.querySelector('[data-weather-deviations]');
+ const reset=message=>{status.textContent=message;eq.textContent='Model: monthly kWh = base load + heating sensitivity × HDD + cooling sensitivity × CDD.';base.textContent='—';fit.textContent='—';detail.textContent='A baseline needs consistent consumption and weather inputs.';deviations.replaceChildren()};
+ function solve(A,b){
+  const n=b.length,mat=A.map((row,i)=>[...row,b[i]]);
+  for(let col=0;col<n;col++){
+   let pivot=col;for(let i=col+1;i<n;i++)if(Math.abs(mat[i][col])>Math.abs(mat[pivot][col]))pivot=i;
+   if(Math.abs(mat[pivot][col])<1e-8)return null;
+   [mat[pivot],mat[col]]=[mat[col],mat[pivot]];
+   const scale=mat[col][col];for(let j=col;j<=n;j++)mat[col][j]/=scale;
+   for(let i=0;i<n;i++)if(i!==col){const k=mat[i][col];for(let j=col;j<=n;j++)mat[i][j]-=k*mat[col][j]}
+  }
+  return mat.map(row=>row[n]);
+ }
+ function update(){
+  const data=inputs.map(row=>row.map(input=>input.value.trim()===''?NaN:Number(input.value)));
+  if(data.some(row=>row.some(v=>!Number.isFinite(v)||v<0||v>1000000))){reset('Enter all 12 months with valid nonnegative values.');return}
+  const means=[0,1,2].map(i=>data.reduce((s,row)=>s+row[i],0)/12);
+  const scale=[1,Math.max(1,...data.map(row=>row[1])),Math.max(1,...data.map(row=>row[2]))];
+  const X=data.map(row=>[1,row[1]/scale[1],row[2]/scale[2]]),y=data.map(row=>row[0]);
+  const A=Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=>X.reduce((s,row)=>s+row[i]*row[j],0)));
+  const b=Array.from({length:3},(_,i)=>X.reduce((s,row,k)=>s+row[i]*y[k],0));
+  const beta=solve(A,b);
+  if(!beta){reset('Unable to fit: heating and cooling inputs lack independent variation.');return}
+  const coefficients=[beta[0],beta[1]/scale[1],beta[2]/scale[2]];
+  if(coefficients.some(v=>!Number.isFinite(v))||coefficients.some(v=>v< -1e-6)){reset('Model withheld: fitted base load or weather sensitivities are negative. Review inputs and fuel coverage.');return}
+  const predicted=data.map(row=>coefficients[0]+coefficients[1]*row[1]+coefficients[2]*row[2]);
+  const total=y.reduce((s,v)=>s+(v-means[0])**2,0);
+  if(total<1e-6){reset('Unable to fit: consumption does not vary enough to evaluate a baseline.');return}
+  const residual=y.reduce((s,v,i)=>s+(v-predicted[i])**2,0);
+  const r2=1-residual/total;
+  if(!Number.isFinite(r2)){reset('Unable to calculate a stable model fit.');return}
+  status.textContent='Exploratory weather baseline fitted.';
+  eq.textContent='Monthly kWh ≈ '+coefficients[0].toFixed(0)+' + '+coefficients[1].toFixed(3)+' × HDD + '+coefficients[2].toFixed(3)+' × CDD';
+  base.textContent=coefficients[0].toFixed(0)+' kWh/month';fit.textContent=(r2*100).toFixed(1)+'%';
+  detail.textContent='R² is the fraction of variation explained within these 12 entered months—not proof of causation or predictive accuracy. Review unusual months before drawing conclusions.';
+  deviations.replaceChildren();
+  const sorted=y.map((v,i)=>({month:months[i],difference:v-predicted[i],actual:v,expected:predicted[i]})).sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference)).slice(0,3);
+  const title=document.createElement('h4');title.textContent='Largest differences from fitted baseline';deviations.append(title);
+  for(const row of sorted){const p=document.createElement('p');p.textContent=row.month+': '+(row.difference>=0?'+':'')+row.difference.toFixed(0)+' kWh ('+row.actual.toFixed(0)+' actual vs '+row.expected.toFixed(0)+' fitted).';deviations.append(p)}
+ }
+ inputs.flat().forEach(el=>el.addEventListener('input',update));
+ root.querySelector('[data-clear-weather]').addEventListener('click',()=>{inputs.flat().forEach(el=>el.value='');update()});
+ root.querySelector('[data-fill-weather-demo]').addEventListener('click',()=>{
+  const hdd=[850,710,530,310,120,20,0,0,55,260,490,740],cdd=[0,0,0,5,40,170,300,260,110,15,0,0];
+  inputs.forEach((row,i)=>{row[0].value=Math.round(460+.65*hdd[i]+1.1*cdd[i]+[20,-30,15,25,-10,35,-25,10,15,-20,25,-15][i]);row[1].value=hdd[i];row[2].value=cdd[i]});update();
+  status.textContent='DEMONSTRATION DATA — not actual building measurements.';
+ });
+ update();
+});
