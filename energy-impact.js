@@ -32,3 +32,42 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
  }
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-building-profile]');if(!root)return;
+ const ids=['building-region','building-age','building-windows','building-hvac','building-comfort'];
+ const inputs=Object.fromEntries(ids.map(id=>[id,root.querySelector('#'+id)]));
+ function update(){
+  const region=inputs['building-region'].value,age=inputs['building-age'].value,windows=inputs['building-windows'].value,hvac=inputs['building-hvac'].value,comfort=inputs['building-comfort'].value;
+  let headline,explanation,measures;
+  if(windows==='drafty'){
+   headline='Investigate the envelope first.';
+   explanation='Reported drafts or condensation are reasons to check window assemblies, air leakage paths, and moisture conditions. Replacement may not be the first or most cost-effective action.';
+   measures='Window condition survey; air-leakage inspection; indoor humidity; room-by-room temperatures.';
+  }else if(hvac==='long'){
+   headline='Check HVAC operation and load.';
+   explanation='Long runtimes can be normal in extreme weather, but may also indicate airflow, controls, maintenance, sizing, or envelope issues. A technician should verify before equipment changes.';
+   measures='Outdoor and indoor temperatures; thermostat setpoints; equipment runtimes; airflow and maintenance records.';
+  }else if(comfort==='uneven'){
+   headline='Map the comfort differences.';
+   explanation='Room-to-room temperature differences can involve solar exposure, distribution, insulation, and control zoning. Identify when and where they occur.';
+   measures='Room temperature logging; supply and return airflow; thermostat location; solar exposure.';
+  }else if(age==='older'){
+   headline='Establish an envelope and system baseline.';
+   explanation='An older construction date can justify reviewing insulation, air sealing, windows, and equipment history, but age alone does not establish inefficiency.';
+   measures='Construction and retrofit history; utility bills; envelope survey; HVAC nameplate and controls.';
+  }else{
+   headline='Start with bills and operating patterns.';
+   explanation='Without a clear symptom, compare seasonal usage, occupancy, operating schedules, and equipment behavior before selecting upgrades.';
+   measures='12 months of bills; occupied and unoccupied schedules; heating fuel; equipment inventory.';
+  }
+  if(region==='cold')explanation+=' In a cold-winter climate, review heating season patterns.';
+  if(region==='hot')explanation+=' In a cooling-dominant climate, review summer cooling and solar gain.';
+  if(region==='mild')explanation+=' In a mild climate, compare weather-sensitive and year-round loads.';
+  root.querySelector('[data-profile-headline]').textContent=headline;
+  root.querySelector('[data-profile-explanation]').textContent=explanation;
+  root.querySelector('[data-profile-measures]').textContent=measures;
+ }
+ Object.values(inputs).forEach(el=>el.addEventListener('change',update));update();
+});
