@@ -71,3 +71,34 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  Object.values(inputs).forEach(el=>el.addEventListener('change',update));update();
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('[data-monthly]');if(!root)return;
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const fields=root.querySelector('[data-month-inputs]'),bars=root.querySelector('[data-month-bars]');
+ const inputs=[];
+ for(const month of months){
+  const label=document.createElement('label');label.textContent=month;
+  const input=document.createElement('input');input.type='number';input.min='0';input.max='100000';input.step='1';input.placeholder='—';input.setAttribute('aria-label',month+' energy spending in dollars');label.append(input);fields.append(label);inputs.push(input);
+ }
+ const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+ function update(){
+  const entries=inputs.map((el,i)=>({month:months[i],value:el.value.trim()===''?null:Number(el.value)}));
+  const valid=entries.filter(x=>x.value!==null&&Number.isFinite(x.value)&&x.value>=0&&x.value<=100000);
+  const sum=valid.reduce((n,x)=>n+x.value,0),avg=valid.length?sum/valid.length:0;
+  root.querySelector('[data-month-total]').textContent=valid.length===12?fmt(sum):fmt(sum)+' entered';
+  root.querySelector('[data-month-average]').textContent=valid.length?fmt(avg):'—';
+  const highest=valid.length?valid.reduce((a,b)=>b.value>a.value?b:a):null;
+  root.querySelector('[data-month-high]').textContent=highest?highest.month+' '+fmt(highest.value):'—';
+  const max=Math.max(1,...valid.map(x=>x.value));bars.replaceChildren();
+  for(const item of entries){
+   const col=document.createElement('div');col.className='impact-month-col';
+   const bar=document.createElement('span');bar.className='impact-month-bar';bar.style.height=item.value===null?'0%':Math.max(2,item.value/max*100)+'%';
+   const label=document.createElement('small');label.textContent=item.month;
+   col.append(bar,label);bars.append(col);
+  }
+  root.querySelector('[data-month-insight]').textContent=valid.length<2?'Enter at least two months to see your spending pattern.':valid.length<12?'You have entered '+valid.length+' of 12 months. Totals are incomplete.':'All 12 months entered. Compare the seasonal highs with heating and cooling demand, billing days, and rates before interpreting causes.';
+ }
+ inputs.forEach(x=>x.addEventListener('input',update));update();
+});
