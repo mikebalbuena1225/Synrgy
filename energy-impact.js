@@ -208,6 +208,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  inputs.flat().forEach(el=>el.addEventListener('input',update));
  ['quality-period','quality-fuel'].forEach(id=>root.querySelector('#'+id)?.addEventListener('change',update));
+ root.addEventListener('synrgy:quality-updated',update);
  root.querySelector('[data-clear-weather]').addEventListener('click',()=>{inputs.flat().forEach(el=>el.value='');update()});
  root.querySelector('[data-fill-weather-demo]').addEventListener('click',()=>{
   const hdd=[850,710,530,310,120,20,0,0,55,260,490,740],cdd=[0,0,0,5,40,170,300,260,110,15,0,0];
