@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
       findings.append(ul);
     }
+    root.dispatchEvent(new Event('synrgy:quality-updated'));
   }
   root.addEventListener('input',inspect);
   root.addEventListener('change',inspect);
