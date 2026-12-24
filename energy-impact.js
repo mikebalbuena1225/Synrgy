@@ -154,8 +154,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   return mat.map(row=>row[n]);
  }
  function update(){
+  const quality=root.querySelector('[data-quality]');
+  const period=quality?.querySelector('#quality-period')?.value;
+  const coverage=quality?.querySelector('#quality-fuel')?.value;
+  if(period!=='calendar'||coverage!=='consistent'){
+   reset('Baseline withheld until billing periods and meter coverage are confirmed.');
+   detail.textContent='Select “Aligned to calendar months” and “Same meter and usage scope throughout” in the data-quality gate. Correct misaligned data before confirming.';
+   return;
+  }
   const data=inputs.map(row=>row.map(input=>input.value.trim()===''?NaN:Number(input.value)));
   if(data.some(row=>row.some(v=>!Number.isFinite(v)||v<0||v>1000000))){reset('Enter all 12 months with valid nonnegative values.');return}
+  if(data.every(row=>row[0]===0)){reset('Baseline withheld: all electricity readings are zero.');return}
+  const ordered=data.map(row=>row[0]).sort((a,b)=>a-b),median=(ordered[5]+ordered[6])/2;
+  if(data.some(row=>row[0]===0&&median>0)){
+   reset('Baseline withheld: a zero-usage month needs verification.');
+   detail.textContent='Check for missing bills, meter changes, or vacant periods before fitting.';
+   return;
+  }
   const means=[0,1,2].map(i=>data.reduce((s,row)=>s+row[i],0)/12);
   const scale=[1,Math.max(1,...data.map(row=>row[1])),Math.max(1,...data.map(row=>row[2]))];
   const X=data.map(row=>[1,row[1]/scale[1],row[2]/scale[2]]),y=data.map(row=>row[0]);
@@ -181,6 +196,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const row of sorted){const p=document.createElement('p');p.textContent=row.month+': '+(row.difference>=0?'+':'')+row.difference.toFixed(0)+' kWh ('+row.actual.toFixed(0)+' actual vs '+row.expected.toFixed(0)+' fitted).';deviations.append(p)}
  }
  inputs.flat().forEach(el=>el.addEventListener('input',update));
+ ['quality-period','quality-fuel'].forEach(id=>root.querySelector('#'+id)?.addEventListener('change',update));
  root.querySelector('[data-clear-weather]').addEventListener('click',()=>{inputs.flat().forEach(el=>el.value='');update()});
  root.querySelector('[data-fill-weather-demo]').addEventListener('click',()=>{
   const hdd=[850,710,530,310,120,20,0,0,55,260,490,740],cdd=[0,0,0,5,40,170,300,260,110,15,0,0];
