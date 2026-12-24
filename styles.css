@@ -149,3 +149,17 @@
 .hvac-results li{margin-bottom:9px}
 @media(max-width:850px){.hvac-workspace{grid-template-columns:1fr}}
 @media(max-width:520px){.hvac-fields,.hvac-metrics{grid-template-columns:1fr}}
+
+/* Audience pathways and navigation refinements */
+.syn-pathways{background:#f7faf6;padding:66px 0 72px}
+.syn-pathways h2{font-size:clamp(29px,3.6vw,45px);letter-spacing:-.035em;margin:10px 0 25px;line-height:1.13}
+.syn-pathway-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.syn-pathway{background:#fff;border:1px solid #c8d9ca;padding:clamp(22px,3vw,38px);display:flex;flex-direction:column;align-items:flex-start;gap:15px;box-shadow:0 14px 38px rgba(18,56,45,.045)}
+.syn-pathway-tag{color:#426b50;font-size:11px;font-weight:800;letter-spacing:.14em}
+.syn-pathway h3{font-size:clamp(23px,2.6vw,32px);line-height:1.2;letter-spacing:-.025em;margin:0}
+.syn-pathway p{color:#53665a;margin:0;flex:1}
+.syn-pathway-secondary{font-weight:750;color:#21513a;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.syn-pathway-note{font-size:12px;color:#607266;margin:20px 0 0}
+.nav a[aria-current="page"]{text-decoration:underline;text-decoration-color:#a9d3b4;text-underline-offset:8px}
+@media(max-width:780px){.syn-pathway-grid{grid-template-columns:1fr}.syn-pathways{padding:48px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
