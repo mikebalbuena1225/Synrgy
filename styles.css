@@ -133,3 +133,19 @@
 .impact-quality [data-quality-findings] li{margin-bottom:6px}
 .impact-quality .disclaimer{margin-top:12px}
 @media(max-width:680px){.impact-quality-settings{grid-template-columns:1fr}}
+
+/* Read-only HVAC diagnostics prototype */
+.hvac-workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:28px}
+.hvac-form,.hvac-results{border:1px solid #bacbbd;padding:clamp(18px,2.6vw,30px);background:#f7f9f6}
+.hvac-results{background:#ecf2eb}
+.hvac-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}
+.hvac-fields label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#244435}
+.hvac-fields input,.hvac-fields select{width:100%;min-width:0;padding:12px;border:1px solid #9bb19f;border-radius:0;background:#fff;color:#173428;font:inherit}
+.hvac-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.hvac-metrics>div{padding:15px;background:#fff;border:1px solid #c6d5c9;display:flex;flex-direction:column;gap:9px}
+.hvac-metrics span{font-size:12px;line-height:1.4}
+.hvac-metrics strong{font-size:clamp(18px,2.2vw,24px);color:#173d2d;overflow-wrap:anywhere}
+.hvac-results ul{padding-left:20px;line-height:1.7}
+.hvac-results li{margin-bottom:9px}
+@media(max-width:850px){.hvac-workspace{grid-template-columns:1fr}}
+@media(max-width:520px){.hvac-fields,.hvac-metrics{grid-template-columns:1fr}}
