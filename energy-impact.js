@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  root.querySelector('[data-clear-weather]').addEventListener('click',()=>{inputs.flat().forEach(el=>el.value='');update()});
  root.querySelector('[data-fill-weather-demo]').addEventListener('click',()=>{
   const hdd=[850,710,530,310,120,20,0,0,55,260,490,740],cdd=[0,0,0,5,40,170,300,260,110,15,0,0];
-  inputs.forEach((row,i)=>{row[0].value=Math.round(460+.65*hdd[i]+1.1*cdd[i]+[20,-30,15,25,-10,35,-25,10,15,-20,25,-15][i]);row[1].value=hdd[i];row[2].value=cdd[i]});update();
+  inputs.forEach((row,i)=>{row[0].value=Math.round(460+.65*hdd[i]+1.1*cdd[i]+[20,-30,15,25,-10,35,-25,10,15,-20,25,-15][i]);row[1].value=hdd[i];row[2].value=cdd[i]});inputs[0][0].dispatchEvent(new Event('input',{bubbles:true}));
   status.textContent='DEMONSTRATION DATA — not actual building measurements.';
  });
  update();
