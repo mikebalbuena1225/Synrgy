@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'energy-costs.html'
+      - '**/*.html'
       - 'energy-impact.js'
       - 'energy-quality.js'
       - 'hvac-diagnostics.js'
@@ -15,7 +15,7 @@ on:
       - '.github/workflows/energy-baseline-tests.yml'
   pull_request:
     paths:
-      - 'energy-costs.html'
+      - '**/*.html'
       - 'energy-impact.js'
       - 'energy-quality.js'
       - 'hvac-diagnostics.js'
