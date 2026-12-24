@@ -164,6 +164,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const data=inputs.map(row=>row.map(input=>input.value.trim()===''?NaN:Number(input.value)));
   if(data.some(row=>row.some(v=>!Number.isFinite(v)||v<0||v>1000000))){reset('Enter all 12 months with valid nonnegative values.');return}
+  const qualityState=root.querySelector('[data-quality-state]');
+  if(qualityState?.dataset.level==='block'){
+   reset('Baseline withheld: the data-quality checks found blocking issues.');
+   detail.textContent='Resolve the blocking findings in the data-quality gate, then review the fitted baseline.';
+   return;
+  }
   if(data.every(row=>row[0]===0)){reset('Baseline withheld: all electricity readings are zero.');return}
   const ordered=data.map(row=>row[0]).sort((a,b)=>a-b),median=(ordered[5]+ordered[6])/2;
   if(data.some(row=>row[0]===0&&median>0)){
@@ -186,6 +192,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   const residual=y.reduce((s,v,i)=>s+(v-predicted[i])**2,0);
   const r2=1-residual/total;
   if(!Number.isFinite(r2)){reset('Unable to calculate a stable model fit.');return}
+  if(r2<0.5){
+   reset('Baseline withheld: weak weather relationship (R² below 0.50).');
+   detail.textContent='The fitted relationship explains too little of the monthly variation for this screening threshold. Investigate schedules, occupancy, and data coverage.';
+   return;
+  }
   status.textContent='Exploratory weather baseline fitted.';
   eq.textContent='Monthly kWh ≈ '+coefficients[0].toFixed(0)+' + '+coefficients[1].toFixed(3)+' × HDD + '+coefficients[2].toFixed(3)+' × CDD';
   base.textContent=coefficients[0].toFixed(0)+' kWh/month';fit.textContent=(r2*100).toFixed(1)+'%';
