@@ -19,6 +19,7 @@ const adminGroups=[{name:'Operations',links:adminLinks.slice(0,3)},{name:'Custom
 const customerLinks=[['/portal','Overview'],['/portal/properties','My Properties'],['/portal/requests','My Requests'],['/portal/appointments','My Appointments'],['/portal/documents','Documents'],['/portal/assessments','My Assessments']];
 
 function App(){
+ const recovery=window.location.pathname==='/reset-password'||new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery';
  const [identity,setIdentity]=React.useState<Identity|null>(null);
  const [loading,setLoading]=React.useState(true);
  const [error,setError]=React.useState('');
@@ -46,6 +47,7 @@ function App(){
   return()=>{alive=false;listener?.subscription.unsubscribe()};
  },[]);
  if(!configured)return <div className="setup"><h1>SYNRGY Platform</h1><p>Development setup required. Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable sign-in.</p><p>No customer data is being accessed.</p></div>;
+ if(recovery)return <ResetPassword/>;
  if(loading)return <div className="setup" role="status">Checking your account…</div>;
  if(error)return <div className="setup" role="alert"><h1>Account access</h1><p>{error}</p><button onClick={()=>void supabase?.auth.signOut()}>Sign out</button></div>;
  return <Routes>
@@ -55,11 +57,17 @@ function App(){
   <Route path="*" element={<Navigate to={identity?(identity.role==='customer'?'/portal':'/admin'):'/login'} replace/>}/>
  </Routes>;
 }
+function ResetPassword(){
+ const [ready,setReady]=React.useState(false),[password,setPassword]=React.useState(''),[confirm,setConfirm]=React.useState(''),[message,setMessage]=React.useState(''),[busy,setBusy]=React.useState(false);
+ React.useEffect(()=>{if(!supabase)return;const {data}=supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)setReady(true)});void supabase.auth.getSession().then(({data,error})=>{if(error)setMessage(error.message);else if(data.session)setReady(true);else setMessage('Open the password recovery link from your email. If it expired, request a new link.')});return()=>data.subscription.unsubscribe()},[]);
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(password!==confirm){setMessage('Passwords do not match.');return}setBusy(true);const {error}=await supabase!.auth.updateUser({password});if(error)setMessage(error.message);else{await supabase!.auth.signOut();window.location.replace('/login')}setBusy(false)};
+ return <main className="login"><div className="login-card"><h1>Set your password</h1><p>Choose a new password for your SYNRGY account.</p>{ready&&<form onSubmit={submit}><label>New password<input type="password" autoComplete="new-password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm password<input type="password" autoComplete="new-password" minLength={12} required value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button disabled={busy}>Save password</button></form>}{message&&<p role="status">{message}</p>}<a href="/login">Back to sign in</a></div></main>;
+}
 function Login(){
  const [email,setEmail]=React.useState('');const [password,setPassword]=React.useState('');
  const [message,setMessage]=React.useState('');const [busy,setBusy]=React.useState(false);
  const submit=async(e:React.FormEvent)=>{e.preventDefault();setBusy(true);setMessage('');const {error}=await supabase!.auth.signInWithPassword({email,password});if(error)setMessage(error.message);setBusy(false)};
- const reset=async()=>{if(!email){setMessage('Enter your email address first.');return;}setBusy(true);const {error}=await supabase!.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/login'});setMessage(error?error.message:'If this account exists, password recovery instructions will be sent.');setBusy(false)};
+ const reset=async()=>{if(!email){setMessage('Enter your email address first.');return;}setBusy(true);const {error}=await supabase!.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/reset-password'});setMessage(error?error.message:'If this account exists, password recovery instructions will be sent.');setBusy(false)};
  return <main className="login"><div className="login-card"><div className="logo">S<span>YNRGY</span></div><p className="eyebrow">SECURE ACCOUNT ACCESS</p><h1>Welcome back</h1><p>Sign in to your SYNRGY workspace.</p><form onSubmit={submit}><label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy} type="submit">Sign in</button></form><button className="text-button" disabled={busy} onClick={()=>void reset()}>Forgot password?</button>{message&&<p role="status">{message}</p>}<small>Accounts are currently invitation-only.</small></div></main>;
 }
 function Workspace({identity,kind}:{identity:Identity;kind:'admin'|'customer'}){
